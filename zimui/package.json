@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "lint": "eslint . --fix",
     "lint-check": "eslint .",
+    "test": "node --test",
     "format": "prettier . --write",
     "format-check": "prettier . --check"
   },
