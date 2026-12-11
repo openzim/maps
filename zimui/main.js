@@ -2,6 +2,7 @@ import "./style.css";
 
 import { Map, ScaleControl } from "maplibre-gl";
 import maplibre from "maplibre-gl";
+import { browserLanguageCandidates, localizeStyle } from "./localize.js";
 
 const isWebGLAvailable = () => {
   try {
@@ -52,6 +53,8 @@ const baseUrl =
     0,
     window.location.pathname.lastIndexOf("/"),
   );
+
+const labelLanguages = browserLanguageCandidates();
 
 const toAbsolute = (url) => {
   if (!url || url.indexOf("://") >= 0) {
@@ -233,30 +236,33 @@ const parseUrlFragment = () => {
     map.setStyle(`./assets/${styleName}`, {
       validate: false,
       transformStyle: (previousStyle, nextStyle) => {
-        return {
-          ...nextStyle,
-          glyphs: toAbsolute(nextStyle.glyphs),
-          sprite: toAbsolute(nextStyle.sprite),
-          sources: Object.fromEntries(
-            Object.entries(nextStyle.sources || {}).map(([key, source]) => {
-              const updatedSource = { ...source };
+        return localizeStyle(
+          {
+            ...nextStyle,
+            glyphs: toAbsolute(nextStyle.glyphs),
+            sprite: toAbsolute(nextStyle.sprite),
+            sources: Object.fromEntries(
+              Object.entries(nextStyle.sources || {}).map(([key, source]) => {
+                const updatedSource = { ...source };
 
-              if (source.url) {
-                updatedSource.url = toAbsolute(source.url);
-              }
+                if (source.url) {
+                  updatedSource.url = toAbsolute(source.url);
+                }
 
-              if (source.tiles && Array.isArray(source.tiles)) {
-                updatedSource.tiles = source.tiles.map(toAbsolute);
-              }
+                if (source.tiles && Array.isArray(source.tiles)) {
+                  updatedSource.tiles = source.tiles.map(toAbsolute);
+                }
 
-              if (source.data && typeof source.data === "string") {
-                updatedSource.data = toAbsolute(source.data);
-              }
+                if (source.data && typeof source.data === "string") {
+                  updatedSource.data = toAbsolute(source.data);
+                }
 
-              return [key, updatedSource];
-            }),
-          ),
-        };
+                return [key, updatedSource];
+              }),
+            ),
+          },
+          labelLanguages,
+        );
       },
     });
   };
